@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Resep Masakan Indonesia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-icon {
+            background: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header-text h1 {
+            font-size: 28px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header-text p {
+            font-size: 14px;
+            color: #fff;
+            opacity: 0.9;
+        }
+
+        .quick-buttons {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .quick-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+        }
+
+        .message {
+            display: flex;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #2d3436;
+            border-bottom-left-radius: 5px;
+        }
+
+        .recipe-card {
+            margin-top: 10px;
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .recipe-title {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: #636e72;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .recipe-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #f8f9fa;
+            padding: 5px 12px;
+            border-radius: 15px;
+        }
+
+        .recipe-section {
+            margin-top: 20px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .recipe-section h4 {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2d3436;
+            font-size: 16px;
+        }
+
+        .recipe-section ul,
+        .recipe-section ol {
+            margin-left: 20px;
+        }
+
+        .recipe-section li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            color: #636e72;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 20px;
+            width: fit-content;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .typing-indicator.show {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .input-area {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+        }
+
+        .input-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        #userInput:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        #sendBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #sendBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        #sendBtn:active {
+            transform: translateY(0);
+        }
+
+        .recipe-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .recipe-list-item {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid #667eea;
+        }
+
+        .recipe-list-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 90%;
+            }
+            
+            .recipe-image {
+                height: 200px;
+            }
+
+            .header-text h1 {
+                font-size: 20px;
+            }
+
+            .quick-buttons {
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-icon">🍳</div>
+        <div class="header-text">
+            <h1>Resep Masakan Indonesia</h1>
+            <p>Asisten pintar untuk menemukan resep favoritmu!</p>
+        </div>
+    </div>
+
+    <div class="quick-buttons">
+        <button class="quick-btn" onclick="quickSearch('nasi goreng')">🍚 Nasi Goreng</button>
+        <button class="quick-btn" onclick="quickSearch('rendang')">🍖 Rendang</button>
+        <button class="quick-btn" onclick="quickSearch('soto ayam')">🍜 Soto Ayam</button>
+        <button class="quick-btn" onclick="quickSearch('gado-gado')">🥗 Gado-Gado</button>
+        <button class="quick-btn" onclick="quickSearch('ayam goreng')">🍗 Ayam Goreng</button>
+        <button class="quick-btn" onclick="quickSearch('semua resep')">📋 Semua Resep</button>
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+        <div class="message bot">
+            <div class="message-content">
+                <p>👋 Halo! Selamat datang di Asisten Resep Masakan Indonesia!</p>
+                <p style="margin-top: 10px;">Saya siap membantu Anda menemukan resep masakan favorit. Silakan pilih tombol di atas atau ketik nama masakan yang ingin Anda cari! 😊</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <div class="input-container">
+            <input type="text" id="userInput" placeholder="Ketik nama masakan yang ingin dicari..." />
+            <button id="sendBtn">
+                <span>📤</span>
+                <span>Kirim</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const recipes = {
+            'nasi goreng': {
+                name: 'Nasi Goreng',
+                image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&h=500&fit=crop',
+                time: '20 menit',
+                servings: '2 porsi',
+                difficulty: 'Mudah',
+                ingredients: [
+                    '2 piring nasi putih (sebaiknya nasi sisa kemarin)',
+                    '2 butir telur ayam',
+                    '3 siung bawang putih, cincang halus',
+                    '5 siung bawang merah, iris tipis',
+                    '2 sdm kecap manis',
+                    '1 sdt terasi bakar',
+                    '2 cabai rawit (sesuai selera)',
+                    'Garam dan merica secukupnya',
+                    'Minyak untuk menumis',
+                    'Daun bawang, iris untuk taburan'
+                ],
+                steps: [
+                    'Haluskan bawang putih, bawang merah, cabai, dan terasi menggunakan cobek atau blender',
+                    'Panaskan minyak dalam wajan, tumis bumbu halus hingga harum dan matang',
+                    'Masukkan telur, orak-arik hingga setengah matang',
+                    'Tambahkan nasi putih, aduk rata hingga nasi tercampur dengan bumbu',
+                    'Tuang kecap manis, garam, dan merica sesuai selera',
+                    'Aduk terus hingga bumbu meresap sempurna dan nasi terlihat kering',
+                    'Koreksi rasa, tambahkan garam atau kecap jika perlu',
+                    'Angkat dan sajikan dengan kerupuk, acar, dan irisan tomat'
+                ]
+            },
+            'rendang': {
+                name: 'Rendang Daging Sapi',
+                image: 'https://images.unsplash.com/photo-1625937286074-9ca519d5d9df?w=800&h=500&fit=crop',
+                time: '3 jam',
+                servings: '6 porsi',
+                difficulty: 'Sedang',
+                ingredients: [
+                    '1 kg daging sapi (bagian has dalam atau gandik)',
+                    '1 liter santan kelapa kental',
+                    '500 ml santan encer',
+                    '10 siung bawang merah',
+                    '6 siung bawang putih',
+                    '5 cm jahe, memarkan',
+                    '3 cm lengkuas, memarkan',
+                    '5 cabai merah besar',
+                    '10 cabai rawit (sesuai selera)',
+                    '2 batang serai, memarkan',
+                    '5 lembar daun jeruk',
+                    '2 lembar daun kunyit',
+                    'Garam dan gula secukupnya'
+                ],
+                steps: [
+                    'Potong daging sapi menjadi kubus berukuran sedang (4-5 cm)',
+                    'Haluskan bawang merah, bawang putih, jahe, cabai merah, dan cabai rawit',
+                    'Panaskan minyak sedikit, tumis bumbu halus hingga harum dan matang',
+                    'Masukkan lengkuas, serai, daun jeruk, dan daun kunyit, aduk rata',
+                    'Masukkan potongan daging, aduk hingga daging berubah warna',
+                    'Tuang santan encer terlebih dahulu, masak dengan api sedang',
+                    'Setelah mendidih, tambahkan santan kental, aduk perlahan',
+                    'Masak dengan api kecil sambil terus diaduk agar santan tidak pecah',
+                    'Bumbui dengan garam dan gula, masak hingga santan menyusut',
+                    'Lanjutkan memasak hingga santan berminyak dan bumbu mengering',
+                    'Masak terus hingga daging empuk dan bumbu meresap sempurna (berwarna cokelat kehitaman)',
+                    'Rendang siap disajikan dengan nasi hangat atau ketupat'
+                ]
+            },
+            'soto ayam': {
+                name: 'Soto Ayam Kuning',
+                image: 'https://images.unsplash.com/photo-1604908816102-f0df3a213c6e?w=800&h=500&fit=crop',
+                time: '45 menit',
+                servings: '4 porsi',
+                difficulty: 'Mudah',
+                ingredients: [
+                    '500 gram ayam (potong sesuai selera)',
+                    '2 liter air untuk kaldu',
+                    '5 siung bawang putih',
+                    '6 siung bawang merah',
+                    '4 cm kunyit atau 1 sdt bubuk kunyit',
+                    '3 cm jahe',
+                    '2 cm lengkuas',
+                    '2 batang serai, memarkan',
+                    '3 lembar daun jeruk',
+                    '2 lembar daun salam',
+                    'Daun bawang dan seledri secukupnya',
+                    '100 gram bihun, seduh',
+                    '3 butir telur rebus',
+                    'Kol, iris tipis',
+                    'Tauge secukupnya',
+                    'Jeruk nipis, bawang goreng, sambal'
+                ],
+                steps: [
+                    'Rebus ayam dengan air hingga matang dan empuk',
+                    'Angkat ayam, suwir-suwir dagingnya, sisihkan kaldunya',
+                    'Haluskan bawang putih, bawang merah, kunyit, dan jahe',
+                    'Panaskan sedikit minyak, tumis bumbu halus hingga harum',
+                    'Masukkan bumbu tumis ke dalam kaldu ayam',
+                    'Tambahkan lengkuas, serai, daun jeruk, dan daun salam',
+                    'Masak hingga mendidih dan bumbu meresap sempurna',
+                    'Bumbui dengan garam, gula, dan kaldu bubuk sesuai selera',
+                    'Siapkan mangkuk saji: taruh bihun, suwiran ayam, telur rebus, kol, dan tauge',
+                    'Siram dengan kuah soto yang panas',
+                    'Taburi daun bawang, seledri, dan bawang goreng',
+                    'Sajikan dengan jeruk nipis, sambal, dan kerupuk'
+                ]
+            },
+            'gado-gado': {
+                name: 'Gado-Gado Jakarta',
+                image: 'https://images.unsplash.com/photo-1559847844-5315695dadae?w=800&h=500&fit=crop',
+                time: '30 menit',
+                servings: '4 porsi',
+                difficulty: 'Mudah',
+                ingredients: [
+                    '200 gram kacang tanah goreng',
+                    '3 siung bawang putih',
+                    '3 cabai rawit merah',
+                    '100 gram gula merah',
+                    '1 sdm air asam jawa',
+                    '200 ml air matang',
+                    'Garam secukupnya',
+                    'Sayuran: kol, kangkung, tauge, kacang panjang',
+                    '2 buah kentang, rebus dan potong',
+                    '3 butir telur rebus',
+                    'Tahu goreng',
+                    'Tempe goreng',
+                    'Kerupuk udang'
+                ],
+                steps: [
+                    'Rebus semua sayuran hingga matang namun tidak terlalu lembek',
+                    'Tiriskan dan sisihkan',
+                    'Haluskan kacang tanah goreng, bawang putih, dan cabai rawit',
+                    'Tambahkan gula merah, haluskan kembali',
+                    'Pindahkan bumbu halus ke wajan, tambahkan air sedikit demi sedikit',
+                    'Masak bumbu kacang dengan api kecil sambil terus diaduk',
+                    'Tambahkan air asam jawa dan garam, aduk rata',
+                    'Masak hingga bumbu kacang mengental dengan kekentalan yang diinginkan',
+                    'Tata sayuran, kentang, telur, tahu, dan tempe di piring',
+                    'Siram dengan bumbu kacang yang masih hangat',
+                    'Taburi dengan bawang goreng dan sajikan dengan kerupuk',
+                    'Tambahkan irisan cabai rawit jika suka pedas'
+                ]
+            },
+            'ayam goreng': {
+                name: 'Ayam Goreng Kremes',
+                image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=800&h=500&fit=crop',
+                time: '60 menit',
+                servings: '4 porsi',
+                difficulty: 'Sedang',
+                ingredients: [
+                    '1 kg ayam kampung/broiler, potong sesuai selera',
+                    '5 siung bawang putih',
+                    '4 cm kunyit atau 1 sdt bubuk kunyit',
+                    '3 cm jahe',
+                    '2 cm lengkuas',
+                    '1 sdt ketumbar',
+                    '1 sdt garam',
+                    'Air secukupnya untuk merebus',
+                    'Minyak goreng secukupnya',
+                    '3 sdm tepung beras untuk kremesan',
+                    '2 batang serai, memarkan',
+                    '3 lembar daun salam',
+                    '2 lembar daun jeruk'
+                ],
+                steps: [
+                    'Cuci bersih potongan ayam, tiriskan',
+                    'Haluskan bawang putih, kunyit, jahe, lengkuas, ketumbar, dan garam',
+                    'Lumuri ayam dengan bumbu halus hingga merata',
+                    'Diamkan selama 30 menit agar bumbu meresap',
+                    'Rebus ayam dengan air secukupnya (hingga ayam terendam setengahnya)',
+                    'Tambahkan serai, daun salam, dan daun jeruk',
+                    'Masak dengan api sedang hingga ayam empuk dan air menyusut',
+                    'Angkat ayam, sisihkan. Sisakan kuah rebusan untuk kremesan',
+                    'Panaskan minyak goreng banyak, goreng ayam hingga kecokelatan dan kering',
+                    'Angkat dan tiriskan',
+                    'Untuk kremesan: campurkan sisa kuah dengan tepung beras',
+                    'Goreng adonan kremesan dengan minyak panas sambil diaduk hingga kering',
+                    'Tata ayam goreng di piring, taburi dengan kremesan',
+                    'Sajikan dengan nasi hangat, sambal, dan lalapan'
+                ]
+            }
+        };
+
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function addMessage(type, content, recipe = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            if (recipe) {
+                contentDiv.innerHTML = `
+                    <div class="recipe-card">
+                        <img src="${recipe.image}" alt="${recipe.name}" class="recipe-image" />
+                        <div class="recipe-title">${recipe.name}</div>
+                        <div class="recipe-meta">
+                            <span>⏱️ ${recipe.time}</span>
+                            <span>👥 ${recipe.servings}</span>
+                            <span>📊 ${recipe.difficulty}</span>
+                        </div>
+                        
+                        <div class="recipe-section">
+                            <h4>🛒 Bahan-bahan:</h4>
+                            <ul>
+                                ${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                            </ul>
+                        </div>
+                        
+                        <div class="recipe-section">
+                            <h4>👨‍🍳 Cara Memasak:</h4>
+                            <ol>
+                                ${recipe.steps.map(step => `<li>${step}</li>`).join('')}
+                            </ol>
+                        </div>
+                    </div>
+                `;
+            } else {
+                contentDiv.innerHTML = content;
+            }
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing';
+            typingDiv.innerHTML = `
+                <div class="typing-indicator show">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+
+        function findRecipe(query) {
+            const lowerQuery = query.toLowerCase();
+            
+            if (lowerQuery.includes('tersedia') || lowerQuery.includes('ada apa') || lowerQuery.includes('menu') || lowerQuery.includes('semua') || lowerQuery.includes('list')) {
+                const recipeList = Object.values(recipes).map((r, i) => 
+                    `<div class="recipe-list-item" onclick="quickSearch('${Object.keys(recipes)[i]}')">${i + 1}. ${r.name} - ${r.difficulty} (${r.time})</div>`
+                ).join('');
+                return {
+                    type: 'list',
+                    text: `<p style="margin-bottom: 15px;"><strong>📋 Daftar Resep yang Tersedia:</strong></p><div class="recipe-list">${recipeList}</div><p style="margin-top: 15px; font-size: 14px; color: #636e72;">💡 Klik salah satu resep di atas untuk melihat detailnya!</p>`
+                };
+            }
+
+            for (const [key, recipe] of Object.entries(recipes)) {
+                if (lowerQuery.includes(key)) {
+                    return { type: 'recipe', data: recipe };
+                }
+            }
+
+            return null;
+        }
+
+        function handleSend() {
+            const query = userInput.value.trim();
+            if (!query) return;
+
+            addMessage('user', query);
+            userInput.value = '';
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+
+            showTyping();
+
+            setTimeout(() => {
+                hideTyping();
+                const result = findRecipe(query);
+                
+                if (result) {
+                    if (result.type === 'recipe') {
+                        addMessage('bot', '', result.data);
+                        setTimeout(() => {
+                            addMessage('bot', '<p>✨ Selamat memasak! Jika ada resep lain yang ingin dicari, silakan ketik nama masakannya atau klik tombol di atas. 😊</p>');
+                        }, 500);
+                    } else {
+                        addMessage('bot', result.text);
+                    }
+                } else {
+                    addMessage('bot', '<p>😕 Maaf, saya belum memiliki resep tersebut dalam database.</p><p style="margin-top: 10px;">Coba tanyakan resep lain seperti: <strong>nasi goreng</strong>, <strong>rendang</strong>, <strong>soto ayam</strong>, <strong>gado-gado</strong>, atau <strong>ayam goreng</strong>.</p><p style="margin-top: 10px;">Atau ketik "<strong>semua resep</strong>" untuk melihat daftar lengkap! 📝</p>');
+                }
+                
+                userInput.disabled = false;
+                sendBtn.disabled = false;
+                userInput.focus();
+            }, 1000);
+        }
+
+        function quickSearch(query) {
+            userInput.value = query;
+            handleSend();
+        }
+
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+
+        // Auto focus input saat halaman dimuat
+        window.addEventListener('load', () => {
+            userInput.focus();
+        });
+    </script>
+</body>
+</html>
